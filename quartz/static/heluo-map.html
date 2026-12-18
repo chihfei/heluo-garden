@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>河洛锚点地图 · MapLibre</title>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+  html,body{margin:0;padding:0;height:100%;font-family:"PingFang SC","Source Han Sans CN","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+  #map{position:absolute;inset:0}
+  #panel{position:absolute;top:10px;left:10px;z-index:2;background:rgba(250,248,248,.94);border:1px solid #d8d2c4;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.9;max-width:210px;box-shadow:0 1px 6px rgba(0,0,0,.15)}
+  #panel h3{margin:0 0 4px;font-size:13px}
+  #panel label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  .swatch{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}
+  #panel .note{color:#727272;font-size:11px;line-height:1.5;margin-top:4px}
+  #fitall{margin-top:6px;padding:4px 10px;border:1px solid #b5502a;background:#b5502a;color:#fff;border-radius:5px;cursor:pointer;font-size:12px}
+  .anchor-marker{display:flex;flex-direction:column;align-items:center;cursor:pointer}
+  .anchor-dot{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .anchor-label{margin-top:2px;font-size:11px;font-weight:600;color:#2b2b2b;background:rgba(250,248,248,.85);padding:0 4px;border-radius:3px;white-space:nowrap}
+  .maplibregl-popup-content{font-size:13px;line-height:1.6;padding:10px 12px}
+  .maplibregl-popup-content .cell{color:#727272}
+  .maplibregl-popup-content a{color:#284b63;font-weight:600}
+  @media (max-width:600px){#panel{max-width:160px;font-size:12px;padding:8px 10px}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="panel">
+  <h3>五层图层开关</h3>
+  <label><input type="checkbox" data-layer="1" checked><span class="swatch" style="background:#b08945"></span>Ⅰ 夯土层</label>
+  <label><input type="checkbox" data-layer="2" checked><span class="swatch" style="background:#c9a227"></span>Ⅱ 尺度层</label>
+  <label><input type="checkbox" data-layer="3" checked><span class="swatch" style="background:#7a7a72"></span>Ⅲ 坊层</label>
+  <label><input type="checkbox" data-layer="4" checked><span class="swatch" style="background:#4f7d8a"></span>Ⅳ 追忆层</label>
+  <label><input type="checkbox" data-layer="5" checked><span class="swatch" style="background:#b5502a"></span>Ⅴ 叠变层</label>
+  <div class="note" id="layer5-note">Ⅴ叠变层节点（落空、迷迭多、悬浮、势差）无坐标，不上图——它们是词，不是地。</div>
+  <button id="fitall" type="button">全览（含王屋山）</button>
+  <div class="note">虚线为漫游路径：应天门→洛玻→九洲池→定鼎门→龙门。落空无坐标，路径至龙门止。坐标为大致位置。</div>
+</div>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+var LAYER_COLORS = {1:"#b08945",2:"#c9a227",3:"#7a7a72",4:"#4f7d8a",5:"#b5502a"};
+var ANCHORS = [
+  {name:"应天门", node:"应天门片区", cell:"Ⅱ-10 尺度层×连绵", layer:2, lng:112.454, lat:34.677},
+  {name:"洛玻厂区", node:"洛玻与天心产业园", cell:"Ⅲ-04 坊层×轻盈", layer:3, lng:112.447, lat:34.680},
+  {name:"九洲池", node:"九洲池", cell:"Ⅲ-04 坊层×轻盈", layer:3, lng:112.449, lat:34.679},
+  {name:"定鼎门", node:"定鼎门轴线", cell:"Ⅱ-02 尺度层×欲望", layer:2, lng:112.460, lat:34.636},
+  {name:"龙门", node:"龙门", cell:"Ⅳ-06 追忆层×眼睛", layer:4, lng:112.470, lat:34.556},
+  {name:"王屋山", node:"王屋山", cell:"Ⅰ-08 夯土层×死者", layer:1, lng:112.280, lat:35.180}
+];
+var map = new maplibregl.Map({
+  container: "map",
+  style: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
+  center: [112.455, 34.645],
+  zoom: 10.6,
+  attributionControl: {compact: true}
+});
+map.addControl(new maplibregl.NavigationControl({showCompass:false}), "top-right");
+map.addControl(new maplibregl.ScaleControl({unit:"metric"}), "bottom-left");
+map.touchZoomRotate.enable();
+
+var markers = [];
+ANCHORS.forEach(function(a){
+  var el = document.createElement("div");
+  el.className = "anchor-marker";
+  el.innerHTML = '<div class="anchor-dot" style="background:'+LAYER_COLORS[a.layer]+'"></div><div class="anchor-label">'+a.name+'</div>';
+  var popup = new maplibregl.Popup({offset:18, closeButton:true}).setHTML(
+    "<strong>"+a.name+"</strong><br><span class='cell'>格位 "+a.cell+"</span><br>" +
+    "<a href='/"+encodeURIComponent(a.node)+"' target='_top'>进入节点页 →</a>"
+  );
+  var m = new maplibregl.Marker({element:el}).setLngLat([a.lng,a.lat]).setPopup(popup).addTo(map);
+  markers.push({layer:a.layer, marker:m});
+});
+
+map.on("load", function(){
+  var path = ["应天门","洛玻厂区","九洲池","定鼎门","龙门"].map(function(n){
+    var a = ANCHORS.filter(function(x){return x.name===n})[0];
+    return [a.lng, a.lat];
+  });
+  map.addSource("roam-path", {type:"geojson", data:{type:"Feature", geometry:{type:"LineString", coordinates:path}}});
+  map.addLayer({id:"roam-path", type:"line", source:"roam-path",
+    paint:{"line-color":"#b5502a","line-width":2.5,"line-dasharray":[2,1.6],"line-opacity":0.9}});
+});
+
+document.querySelectorAll("#panel input[data-layer]").forEach(function(cb){
+  cb.addEventListener("change", function(){
+    var layer = Number(cb.getAttribute("data-layer"));
+    markers.forEach(function(m){
+      if (m.layer === layer) m.marker.getElement().style.display = cb.checked ? "" : "none";
+    });
+    if (layer === 5) document.getElementById("layer5-note").style.display = cb.checked ? "" : "none";
+  });
+});
+document.getElementById("fitall").addEventListener("click", function(){
+  var b = new maplibregl.LngLatBounds();
+  ANCHORS.forEach(function(a){ b.extend([a.lng,a.lat]); });
+  map.fitBounds(b, {padding:50});
+});
+</script>
+</body>
+</html>
