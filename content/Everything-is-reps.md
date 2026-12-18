@@ -2,6 +2,11 @@
 title: Everything is reps
 tags: [方法]
 aliases: [reps]
+层: 方法
+变奏: 
+锚点: 
+叙述者: 
+状态: 实验中
 ---
 
 # Everything is reps：判断力是次数的沉积

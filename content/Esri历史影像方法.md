@@ -2,6 +2,11 @@
 title: Esri 历史影像方法
 tags: [方法, GIS]
 aliases: [Esri方法, Wayback]
+层: 方法
+变奏: 
+锚点: 
+叙述者: 
+状态: 实验中
 ---
 
 # Esri 历史影像方法

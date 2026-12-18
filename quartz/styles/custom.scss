@@ -1,3 +1,17 @@
 @use "./variables.scss" as *;
 
 // put your custom CSS here!
+
+/* heluo-framework */
+.maze-matrix{border-collapse:separate;border-spacing:3px;width:100%;font-size:.72rem}
+.maze-matrix th,.maze-matrix td{padding:.35rem .2rem;text-align:center;border-radius:4px;min-width:2.2rem}
+.maze-matrix td.fog{background:repeating-linear-gradient(45deg,#e8e4dc,#e8e4dc 4px,#ded8cc 4px,#ded8cc 8px);color:#a39a86}
+.maze-matrix td.lit a{color:#fff;font-weight:600;text-decoration:none}
+.layer-1{background:#b08945}.layer-2{background:#c9a227}.layer-3{background:#7a7a72}.layer-4{background:#4f7d8a}.layer-5{background:#b5502a}
+.layer-strip{display:flex;gap:3px;margin:.8rem 0}
+.layer-strip a{flex:1;text-align:center;padding:.35rem 0;border-radius:4px;color:#fff;text-decoration:none;font-size:.75rem;opacity:.28}
+.layer-strip a.on{opacity:1;font-weight:700}
+.draw-btn{display:inline-block;padding:.6rem 1.4rem;border-radius:6px;background:#b5502a;color:#fff;border:0;cursor:pointer;font-size:1rem}
+.narrator-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.5rem}
+.narrator-grid div{border:1px solid #d8d2c4;border-radius:6px;padding:.6rem}
+.narrator-grid div.todo{opacity:.45;border-style:dashed}
