@@ -1,0 +1,1 @@
+{"buildCommand":"npx quartz build -c 1","outputDirectory":"public","framework":null,"installCommand":"npm install --no-audit --no-fund"}
